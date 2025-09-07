@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Escapamento Esportivo</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; }
+    header { background-color: #111; padding: 20px; text-align: center; color: white; }
+    .container { display: flex; flex-direction: row; max-width: 1200px; margin: 40px auto; padding: 0 20px; gap: 40px; }
+    .product-image { flex: 1; }
+    .product-image img { width: 100%; max-width: 500px; border-radius: 8px; }
+    .product-details { flex: 2; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.05); }
+    .product-details h2 { margin-top: 0; color: #333; }
+    .product-details p { font-size: 16px; line-height: 1.6; color: #444; }
+    .price { font-size: 24px; color: #1e8a00; margin-top: 20px; font-weight: bold; }
+    .buy-button { margin-top: 30px; }
+    .buy-button button { padding: 15px 30px; font-size: 16px; background-color: #058d00; color: white; border: none; border-radius: 4px; cursor: pointer; transition: background-color 0.3s ease; }
+    .buy-button button:hover { background-color: #008712; }
+    footer { margin-top: 60px; text-align: center; color: #999; font-size: 14px; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Escapamento Esportivo</h1>
+  </header>
+
+  <div class="container">
+    <div class="product-image">
+      <img src="https://31b93296e4855c6e.cdn.gocache.net/loja/imagens/full/abafador-luzian-la012-05.png" alt="Escapamento Esportivo Luzian LA012">
+    </div>
+
+    <div class="product-details">
+      <h2>Visual e Som Incríveis</h2>
+      <p>
+        Escapamento esportivo com ponteira modelo burned tip em inox 3.5". Proporciona ronco esportivo e visual agressivo, ideal para quem quer destacar seu carro na rua ou pista.
+      </p>
+
+      <div class="price">R$ 1.100,00</div>
+
+      <div class="buy-button">
+  <button onclick="adicionarCarrinho('Escapamento esportivo', 1100.00); window.location.href='index.html';">
+    Adicionar ao carrinho
+  </button>
+</div>
+
+  </div>
+
+  <footer>
+    &copy; 2025 Sua Loja de Autopeças. Todos os direitos reservados.
+  </footer>
+
+</body>
+<script>
+function adicionarCarrinho(nome, preco) {
+  const carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+  carrinho.push({ nome, preco });
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+  window.location.href = "index.html"; // volta para inicial
+}
+</script>
+</html>

@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <script src="script.js" defer></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>JDMpeças</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <style>
+    .cart-modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+.cart-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+  max-width: 90%;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  text-align: center;
+}
+.cart-content ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.cart-content li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+}
+.remove-item {
+  background: red;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#finalizar-compra {
+  background: #058d00;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s ease;
+}
+#finalizar-compra:hover {
+  background: #007c0d;
+}
+
+    
+    /* ================== BASE ================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f2f2f2;
+  color: #333;
+}
+
+/* ================== LOADING ================== */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+.loading-overlay.hidden { display: none; }
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #333;
+  border-top: 5px solid #4CAF50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+
+/* ================== BANNERS / HEADER ================== */
+.frete-gratis-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: #02a443;
+  color: white;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  z-index: 9999;
+  border-bottom-right-radius: 8px;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+header {
+  background-color: #222;
+  color: #fff;
+  padding: 20px 0;
+  text-align: center;
+  position: relative;
+  margin-top: 40px;
+}
+
+.icons { position: absolute; right: 20px; top: 20px; }
+.icons span {
+  margin-left: 15px;
+  font-size: 20px;
+  cursor: pointer;
+  color: white;
+  position: relative;
+}
+
+.login-area { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.user-icon { width: 20px; height: 20px; }
+.login-text { font-size: 14px; color: white; font-weight: bold; }
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ff4444;
+  color: white;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold;
+}
+.cart-count.hidden { display: none; }
+
+nav { margin-top: 10px; }
+nav a {
+  color: #fff; text-decoration: none; margin: 0 15px; font-weight: bold; cursor: pointer;
+}
+nav a:hover { text-decoration: underline; }
+
+/* ================== SEARCH BAR (header) ================== */
+.search-bar {
+  background: white;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.search-bar.hidden { display: none; }
+.search-bar input {
+  flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px;
+}
+.search-bar button {
+  background: #ff4444; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 18px;
+}
+
+/* ================== FILTERS ================== */
+.filters {
+  background: white; padding: 15px 20px; display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.filter-group { display: flex; flex-direction: column; gap: 5px; }
+.filter-group label { font-weight: bold; font-size: 14px; }
+.filter-group select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+#clear-filters {
+  background: #ff4444; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;
+}
+
+/* ================== PROMO ================== */
+.promo-banner {
+  background-color: #17d245; display: flex; align-items: center; justify-content: center;
+  padding: 15px 20px; text-align: center; gap: 15px;
+}
+.promo-banner h2 { margin: 0; color: #222; font-size: 22px; }
+.promo-banner p { margin: 0; color: #333; font-size: 16px; }
+.promo-icon { width: 40px; height: 40px; }
+
+/* ================== LAYOUT ================== */
+.container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+h2 { margin-bottom: 20px; color: #444; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ================== PRODUTOS ================== */
+.produtos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+}
+.produto {
+  background-color: #fff; padding: 15px; border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; transition: transform 0.2s;
+}
+.produto:hover { transform: translateY(-2px); }
+.produto img {
+  max-width: 100%; height: 150px; object-fit: contain; margin-bottom: 15px; cursor: pointer;
+}
+.produto h3 { margin-bottom: 10px; color: #4CAF50; cursor: pointer; }
+.produto p { font-size: 14px; color: #666; }
+.preco { margin: 10px 0; font-size: 18px; font-weight: bold; color: #4CAF50; }
+.btn-comprar {
+  background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px;
+  cursor: pointer; text-transform: uppercase; font-weight: bold; text-decoration: none; display: inline-block; transition: background-color 0.2s;
+}
+.btn-comprar:hover { background-color: #45a049; }
+
+/* ================== AVALIAÇÃO ================== */
+.avaliacao { margin-top: 10px; font-size: 14px; color: #555; }
+.estrelas { user-select: none; display: inline-block; }
+.estrela { font-size: 20px; cursor: pointer; margin: 0 2px; transition: color 0.2s; color: #ccc; }
+.estrela:hover, .estrela.filled, .estrela.ativa { color: gold; }
+.produto-rating { margin: 10px 0; }
+.produto-rating .estrelas { margin-right: 10px; }
+.rating-text { font-size: 12px; color: #666; }
+
+/* ================== DETALHE DO PRODUTO ================== */
+.product-detail {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 20px;
+}
+.product-images { text-align: center; }
+.product-images img { max-width: 100%; height: 400px; object-fit: contain; border-radius: 8px; }
+.product-info h1 { color: #4CAF50; margin-bottom: 20px; }
+.product-price { font-size: 32px; font-weight: bold; color: #4CAF50; margin: 20px 0; }
+.product-description { margin: 20px 0; line-height: 1.6; }
+.quantity-selector { display: flex; align-items: center; gap: 10px; margin: 20px 0; }
+.quantity-btn {
+  background: #4CAF50; color: white; border: none; width: 40px; height: 40px; border-radius: 4px; cursor: pointer; font-size: 18px;
+}
+.quantity-input { width: 60px; text-align: center; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+.back-btn { background: #666; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-bottom: 20px; }
+
+/* ================== LOGIN MODAL ================== */
+#login-modal {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.7); justify-content: center; align-items: center; z-index: 1000;
+}
+#login-form {
+  background: #fff; color: #2d4a22; padding: 2rem; border-radius: 12px; width: 400px; max-width: 90%;
+  text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.3); font-family: "Segoe UI", sans-serif;
+}
+#login-form h2 { font-size: 1.8rem; margin-bottom: 1.5rem; color: #1e3d25; }
+#login-form input {
+  width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #4caf50; border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.3s;
+}
+#login-form input:focus { border-color: #2e7d32; }
+#login-form button {
+  width: 100%; padding: 14px; margin-top: 1rem; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: all 0.3s;
+}
+#login-form button[type="submit"] { background: #4caf50; color: white; font-weight: bold; }
+#login-form button[type="submit"]:hover { background: #388e3c; }
+#btn-fechar-login { margin-top: 1rem; background: #ccc; color: #333; }
+#btn-fechar-login:hover { background: #aaa; }
+#login-status { margin-top: 1.5rem; font-size: 1rem; color: #1e3d25; font-weight: bold; }
+
+/* (Opcional) Estrutura antiga de login por abas - mantida */
+.login-container {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center; z-index: 10000;
+}
+.login-box {
+  background: white; padding: 40px; border-radius: 8px; width: 90%; max-width: 400px; position: relative;
+}
+.login-tabs { display: flex; margin-bottom: 20px; }
+.tab-btn { flex: 1; padding: 10px; border: none; background: #f0f0f0; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab-btn.active { background: #4CAF50; color: white; border-bottom-color: #4CAF50; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.tab-content form { display: flex; flex-direction: column; gap: 15px; }
+.tab-content input { padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+.tab-content button { background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+.close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: #666; }
+
+/* ================== CARRINHO ================== */
+.cart-item {
+  display: grid; grid-template-columns: 80px 1fr auto auto auto; gap: 15px; align-items: center;
+  padding: 15px; border-bottom: 1px solid #eee; background: white; margin-bottom: 10px; border-radius: 8px;
+}
+.cart-item img { width: 80px; height: 80px; object-fit: contain; border-radius: 4px; }
+.cart-item-info h4 { color: #4CAF50; margin-bottom: 5px; }
+.cart-item-price { font-weight: bold; color: #4CAF50; }
+.cart-quantity { display: flex; align-items: center; gap: 10px; }
+.cart-quantity button { width: 30px; height: 30px; border: none; background: #4CAF50; color: white; border-radius: 4px; cursor: pointer; }
+.cart-quantity span { min-width: 20px; text-align: center; }
+.remove-btn { background: #ff4444; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
+#cart-total { background: white; padding: 20px; border-radius: 8px; text-align: center; margin-top: 20px; }
+.btn-checkout {
+  background: #4CAF50; color: white; border: none; padding: 15px 30px; border-radius: 4px; cursor: pointer; font-size: 18px; font-weight: bold; margin-top: 15px;
+}
+.empty-cart { text-align: center; padding: 40px; color: #666; }
+
+/* ================== TOASTS ================== */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 10001; }
+.toast {
+  background: #4CAF50; color: white; padding: 15px 20px; border-radius: 4px;
+  margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); animation: slideIn 0.3s ease;
+}
+.toast.error { background: #ff4444; }
+.toast.warning { background: #ff9800; }
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+/* ================== SEÇÕES EXTRAS ================== */
+.projetos-clientes { margin-top: 40px; }
+.galeria-projetos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;
+}
+.projeto {
+  background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;
+}
+.projeto img {
+  max-width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;
+}
+
+.blog-jdm { margin-top: 40px; }
+.artigos-blog { display: flex; flex-direction: column; gap: 20px; }
+.artigo { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+.artigo h3 { margin-bottom: 10px; }
+.artigo a { color: #4CAF50; font-weight: bold; text-decoration: none; }
+.artigo a:hover { text-decoration: underline; }
+
+.marcas-parceiras { margin-top: 40px; }
+.carrossel-marcas { display: flex; gap: 20px; overflow-x: auto; align-items: center; padding: 10px 0; }
+.carrossel-marcas img { height: 50px; filter: grayscale(100%); transition: filter 0.3s; }
+.carrossel-marcas img:hover { filter: grayscale(0%); }
+
+.colaboradores-section { padding: 40px; max-width: 1200px; margin: auto; }
+.colaboradores-title { text-align: center; font-size: 2em; margin-bottom: 30px; color: #333; }
+.colaboradores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.colaborador-card {
+  background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); transition: transform 0.2s;
+}
+.colaborador-card:hover { transform: translateY(-5px); }
+.colaborador-foto {
+  width: 100px; height: 100px; object-fit: cover; border-radius: 50%; margin-bottom: 15px;
+}
+.colaborador-nome { font-size: 1.1em; font-weight: bold; margin-bottom: 5px; }
+.colaborador-cargo { color: #666; font-size: 0.9em; }
+
+.nosso-espaco { background-color: #fff; padding: 40px 20px; max-width: 1000px; margin: 0 auto; }
+.nosso-espaco h2 { text-align: center; font-size: 32px; color: #333; }
+.nosso-espaco p { font-size: 18px; color: #555; line-height: 1.6; margin: 20px 0; text-align: center; }
+.espaco-imagem { display: block; margin: 0 auto 30px; max-width: 100%; height: auto; border-radius: 8px; }
+
+.mapa-fake-container {
+  max-width: 900px; margin: 40px auto; padding: 20px; background-color: #fff; border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1); font-family: Arial, sans-serif; text-align: center;
+}
+.mapa-fake-container h2 { margin-bottom: 10px; font-size: 26px; }
+.mapa-fake { width: 100%; max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 6px; }
+.endereco { margin-top: 15px; font-size: 18px; font-weight: bold; color: #333; }
+
+.sobre, .contato { margin-top: 40px; }
+
+footer { background-color: #222; color: white; text-align: center; padding: 20px 0; margin-top: 40px; }
+.footer-icons { margin-top: 10px; font-size: 24px; }
+.footer-icons a { margin: 0 10px; color: white; text-decoration: none; }
+.footer-icons a:hover { color: #4CAF50; }
+
+/* ================== COOKIES ================== */
+.cookie-banner {
+  position: fixed; bottom: 0; left: 0; right: 0; background: #333; color: white;
+  padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+  z-index: 9999; font-size: 14px; flex-wrap: wrap;
+}
+.cookie-banner p { margin: 0; padding: 5px 0; }
+.cookie-banner a { color: #00c851; text-decoration: underline; }
+.cookie-buttons { display: flex; gap: 10px; margin-top: 10px; }
+.cookie-buttons button {
+  background-color: #00c851; border: none; padding: 8px 14px; color: white; cursor: pointer; font-weight: bold; border-radius: 4px;
+}
+.cookie-buttons button:last-child { background-color: #ff4444; }
+
+.hidden { display: none !important; }
+
+/* ================== RESPONSIVO ================== */
+@media (max-width: 768px) {
+  .product-detail { grid-template-columns: 1fr; }
+  .cart-item { grid-template-columns: 60px 1fr auto; gap: 10px; }
+  .cart-item img { width: 60px; height: 60px; }
+  .filters { flex-direction: column; align-items: stretch; }
+  .filter-group { flex-direction: row; justify-content: space-between; }
+}
+@media (max-width: 600px) {
+  nav a { display: block; margin: 10px 0; }
+  .icons { position: static; margin-top: 10px; }
+  .frete-gratis-banner { font-size: 14px; padding: 8px 15px; }
+}
+
+/* ===================================================== */
+/* ================== PESQUISA (CORRIGIDO) ============= */
+/* ===================================================== */
+
+/* Caixa de pesquisa escondida por padrão */
+#search-box { display: none; }
+
+/* Quando ativa, vira um overlay centralizado */
+#search-box.ativo {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 1000;
+  animation: fadeIn 0.25s ease;
+}
+
+/* Input central */
+#search-box input {
+  width: min(90vw, 500px);
+  padding: 14px 18px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  animation: popIn 0.25s ease;
+}
+#search-box input:focus {
+  border-color: #4CAF50;
+  box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+}
+#search-box input::placeholder {
+  color: #888;
+  font-style: italic;
+}
+
+/* Botão fechar (se você usar <button class="close-search">Fechar</button> dentro do #search-box) */
+#search-box .close-search {
+  margin-top: 20px;
+  background: #f44336;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+#search-box .close-search:hover {
+  background: #d32f2f;
+  transform: scale(1.05);
+}
+
+/* Keyframes usados na pesquisa */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* === Logout bonitinho (pílula, sombra, transições) === */
+header .icons #btn-logout,
+#btn-logout {
+  appearance: none;
+  background: linear-gradient(135deg, #f44336, #c62828) !important;
+  color: #fff !important;
+  border: none !important;
+  padding: 10px 18px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25) !important;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease !important;
+}
+
+/* Ícone dentro do botão, se existir */
+#btn-logout i { font-size: 16px !important; }
+
+/* Estados */
+#btn-logout:hover {
+  transform: translateY(-1px) scale(1.03) !important;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.30) !important;
+  opacity: 0.95 !important;
+}
+#btn-logout:active {
+  transform: translateY(0) scale(0.98) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.20) !important;
+}
+
+/* Caso o logout esteja como <span> na área de ícones, neutraliza o estilo genérico */
+.icons #btn-logout {
+  margin-left: 10px !important;
+  font-size: 15px !important; /* evita herdar 20px das .icons span */
+}
+
+/* Se por acaso ele ganhar a classe .hidden em algum momento, continua escondendo */
+#btn-logout.hidden { display: none !important; }
+/* Carrinho Modal */
+#cart-modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+}
+
+#cart-modal .modal-content {
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+  width: 400px;
+  max-height: 70vh;
+  overflow-y: auto;
+  text-align: center;
+  position: relative;
+}
+
+#cart-modal #btn-fechar-carrinho {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+#cart-items {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+#cart-items li {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+#checkout-btn {
+  background: linear-gradient(135deg, #4CAF50, #2e7d32);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#checkout-btn:hover {
+  background: linear-gradient(135deg, #43a047, #1b5e20);
+}
+
+/* Badge do carrinho */
+#cart-icon {
+  position: relative;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+#cart-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background: #2ecc71;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 50%;
+  padding: 2px 6px;
+}
+/* Modal do carrinho - igual pesquisa */
+#cart-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Caixa interna do carrinho */
+.cart-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  width: 400px;   /* mesmo tamanho da pesquisa */
+  max-width: 90%;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  text-align: center;
+}
+
+  </style>
+</head>
+<body>
+
+
+  <header>
+      <div class="frete-gratis-banner">
+    🚚 Frete Grátis para todo o Brasil !
+  </div>
+    <h1>JDMpeças</h1>
+    <div class="icons">
+      <span class="icon-search" title="Pesquisar">🔍</span>
+
+      
+      <span class="login-area" title="Login">
+        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Usuário" class="user-icon">
+        <span class="login-text">Entrar / Cadastrar</span>
+      </span>
+      <div class="icons">
+  <div class="cart-icon" onclick="openCart()">
+  🛒 <span id="cart-count">0</span>
+</div>
+
+</div>
+
+      <!-- Contador no ícone do carrinho -->
+
+
+
+    </div>
+    <nav>
+      <a href="#produtos">Produtos</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+      <a href="#colaboradores">Colaboradores</a>
+    </nav>
+  </header>
+  <div id="cart-modal" class="modal">
+  <div class="modal-content">
+    <span id="btn-fechar-carrinho">&times;</span>
+    <h2>Seu Carrinho</h2>
+    <ul id="cart-items"></ul>
+    <button id="checkout-btn">Finalizar Compra</button>
+  </div>
+</div>
+
+<!-- Caixa de pesquisa oculta -->
+<div id="search-box">
+  <input type="text" id="pesquisa" placeholder="Pesquisar produtos...">
+</div>
+
+  <div class="promo-banner">
+    <img src="https://cdn-icons-png.flaticon.com/512/107/107831.png" alt="Promoção" class="promo-icon">
+    <div>
+      <h2>Super Ofertas!</h2>
+      <p>Até 50% OFF em itens selecionados 🚗💨</p>
+    </div>
+  </div>
+  
+
+  <div class="container">
+    <section id="produtos">
+      <h2>Nossos Produtos</h2>
+      <div class="produtos">
+        <div class="produto">
+          <img src="https://http2.mlstatic.com/D_NQ_NP_757678-MLB50236056916_062022-O-kit-filtro-oleo-15w40-ford-ka-10-16-fiesta-10-zetec-rocam.webp" alt="Kit Filtro Óleo">
+          <h3>Kit filtro de óleo com óleo W-40 e filtro de óleo</h3>
+          <p>Filtro de óleo + óleo lubrificante W-40 para alta performance.</p>
+          <div class="preco">R$ 120,00</div>
+          <a href="p.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://ceramicpower.com.br/wp-content/uploads/2018/04/home_embreagem.jpg" alt="Embreagem de cerâmica">
+          <h3>Kit embreagem cerâmica</h3>
+          <p>Embreagem de alta resistência para melhor desempenho e durabilidade.</p>
+          <div class="preco">R$ 850,00</div>
+          <a href="p2.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://down-br.img.susercontent.com/file/sg-11134201-7rdwk-m012odyhqaw3e4" alt="Kit de Molas Esportivas">
+          <h3>Kit buchas e molas esportivas</h3>
+          <p>Buchas e molas de suspensão esportivas para maior estabilidade.</p>
+          <div class="preco">R$ 460,00</div>
+          <a href="p3.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="http://leopneus.com.br/wp-content/uploads/2021/10/TE37.png" alt="Roda TE37">
+          <h3>Rodas aro 18</h3>
+          <p>Rodas aro 18 de liga leve para visual e desempenho esportivo.</p>
+          <div class="preco">R$ 1.250,00</div>
+          <a href="p4.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://cf.shopee.com.br/file/sg-11134201-7rd3x-m7zj60xvqihh40" alt="Tela Multimídia">
+          <h3>Tela multimídia</h3>
+          <p>Tela touchscreen com funções GPS, Bluetooth e mídia integrada.</p>
+          <div class="preco">R$ 980,00</div>
+          <a href="p5.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://images.cws.digital/produtos/gg/26/40/kit-de-reparo-da-bomba-hidraulica-6344026-1553028663804.jpg" alt="Kit bomba hidráulica">
+          <h3>Kit bomba direção hidráulica</h3>
+          <p>Bomba hidráulica de direção para melhor controle e conforto.</p>
+          <div class="preco">R$ 720,00</div>
+          <a href="p6.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://images.tcdn.com.br/img/img_prod/150352/kit_pastilha_de_freio_dianteira_e_traseira_cruze_tracker_bosch_bb1101_bb1102_5302_1_f4dc7d0eb212c7597a428b72c8a2f01f.jpg" alt="Kit pastilhas de freio">
+          <h3>Kit pastilhas de freio</h3>
+          <p>Pastilhas de alta performance para maior segurança e durabilidade.</p>
+          <div class="preco">R$ 340,00</div>
+          <a href="p7.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://31b93296e4855c6e.cdn.gocache.net/loja/imagens/full/filtro-de-ar-esportivo-race-chrome-black-race-rigido-rc040-oferta.png" alt="Filtro de ar esportivo">
+          <h3>Filtro de ar esportivo</h3>
+          <p>Filtro que melhora a entrada de ar para maior potência do motor.</p>
+          <div class="preco">R$ 180,00</div>
+          <a href="p8.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://31b93296e4855c6e.cdn.gocache.net/loja/imagens/full/abafador-luzian-la012-05.png" alt="Escapamento esportivo">
+          <h3>Escapamento esportivo</h3>
+          <p>Escapamento que potencializa o som e o desempenho do veículo.</p>
+          <div class="preco">R$ 1.100,00</div>
+          <a href="p9.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://a-static.mlcdn.com.br/800x560/kit-4-pneu-pirelli-aro-18-235-55r18-104v-extra-load-scorpion-verde-all-season/lojahipervarejo/dcf5952f0075f3c59a1a0e57fe0910fc/0a63dac8c826f30d76a3dc57c68087d2.jpeg" alt="Pneus Pirelli">
+          <h3>Pneus pirelli</h3>
+          <p>Pneus com alta aderência para melhor performance em curvas.</p>
+          <div class="preco">R$ 900,00</div>
+          <a href="p10.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://31b93296e4855c6e.cdn.gocache.net/loja/imagens/full/kit-volante-e-cubo-lotse-ring-camurca-tarja-amarela.png" alt="Volante esportivo">
+          <h3>Volante esportivo</h3>
+          <p>Volante com acabamento em couro para melhor pegada e estilo.</p>
+          <div class="preco">R$ 450,00</div>
+          <a href="p11.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://cdn.awsli.com.br/800x800/2730/2730299/produto/318240791/fc66afebcf54a62229d4757c4fb64bfd-ywmo4980t9.png" alt="Kit câmbio">
+          <h3>Kit câmbio manual forjado</h3>
+          <p>Kit para câmbio com maior resistência e troca mais rápida.</p>
+          <div class="preco">R$ 1.300,00</div>
+          <a href="p12.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://31b93296e4855c6e.cdn.gocache.net/loja/imagens/full/banco-concha-esportivo-driftmaster-logo-branco-oferta-01.png" alt="Bancos concha">
+          <h3>Bancos concha</h3>
+          <p>Banco do motorista no formato concha para você dirigir confortável e como um piloto.</p>
+          <div class="preco">R$ 550,00</div>
+          <a href="p13.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://images.tcdn.com.br/img/img_prod/666313/bateria_automotiva_moura_78ah_m78le_cx_alta_33_1_20181130103548.jpg" alt="Bateria automotiva">
+          <h3>Bateria automotiva</h3>
+          <p>Bateria de alta durabilidade para garantir partidas rápidas.</p>
+          <div class="preco">R$ 480,00</div>
+          <a href="p14.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://cdn.awsli.com.br/600x700/457/457262/produto/44298088/e7948b3dfc.jpg" alt="Farol LED">
+          <h3>Farol LED</h3>
+          <p>Farol com iluminação LED para melhor visibilidade e estética.</p>
+          <div class="preco">R$ 720,00</div>
+          <a href="p15.html" class="btn-comprar">Comprar</a>
+        </div>
+
+        <div class="produto">
+          <img src="https://paulinhomotos.fbitsstatic.net/img/p/filtro-combustivel-titan-150-bros-flex-bico-fino-metal-leve-70530/257244.jpg?w=565&h=565&v=no-change&qs=ignore" alt="Filtro de combustível">
+          <h3>Filtro de combustível</h3>
+          <p>Filtro para manter a qualidade do combustível e proteger o motor.</p>
+          <div class="preco">R$ 150,00</div>
+          <a href="p16.html" class="btn-comprar">Comprar</a>
+        </div>
+      </div>
+      <div class="avaliacao">
+            <span class="estrelas">
+              <span class="estrela" data-valor="1">☆</span>
+              <span class="estrela" data-valor="2">☆</span>
+              <span class="estrela" data-valor="3">☆</span>
+              <span class="estrela" data-valor="4">☆</span>
+              <span class="estrela" data-valor="5">☆</span>
+            </span>
+            <span class="comentario">Avalie nossos produtos!</span>
+          </div>
+    </section>
+
+    <section class="projetos-clientes" id="projetos">
+      <h2>Projetos da Comunidade JDM</h2>
+      <div class="galeria-projetos">
+        <div class="projeto">
+          <img src="https://carrosbemmontados.com.br/wp-content/uploads/2025/02/Nissan-350Z-e1739402743671.jpg" alt="Nissan 350Z Personalizado">
+          <p>Nissan 350Z - Projeto Turbo 500cv 🔧</p>
+        </div>
+        <div class="projeto">
+          <img src="https://i.redd.it/0ikho1ld4xh61.jpg" alt="carro cliente 2">
+          <p>Honda Civic EK - Estilo JDM Clássico 🇯🇵</p>
+        </div>
+        <div class="projeto">
+          <img src="https://autovideos.com.br/wp-content/uploads/2017/09/subaru.jpg"
+           alt="Subaru WRX STI no Nürburgring">
+          <P>Subaru WRX - Preparado para pista</P>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-jdm" id="blog">
+      <h2>Dicas & Notícias JDM</h2>
+      <div class="artigos-blog">
+        <div class="artigo">
+          <h3>Como turbinar seu carro legalmente no Brasil</h3>
+          <p>Saiba os passos para legalizar modificações e evitar multas...</p>
+          <a href="#" class="toggle-text">Leia mais</a>
+          <p class="extra-text" style="display:none; margin-top: 10px;">
+            Para turbinar seu carro legalmente no Brasil, você deve seguir algumas etapas essenciais... Para turbinar seu carro legalmente no Brasil, você deve seguir algumas etapas essenciais. Modificar o desempenho do veículo é uma prática comum entre os apaixonados por carros, mas é fundamental estar dentro das normas estabelecidas pelo Código de Trânsito Brasileiro (CTB) e pelas resoluções do CONTRAN (Conselho Nacional de Trânsito).
+
+Veja o passo a passo para fazer isso de forma legal:
+
+Solicite autorização prévia ao Detran
+Antes de qualquer modificação, você deve fazer uma solicitação formal ao Detran do seu estado, informando as alterações que pretende realizar. Só após a aprovação você poderá iniciar o processo de modificação.
+
+Realize a modificação em uma oficina especializada
+A instalação de turbo ou qualquer outra modificação deve ser feita por profissionais qualificados, preferencialmente em oficinas que sigam as normas técnicas exigidas pelos órgãos de trânsito e segurança.
+
+Faça a inspeção veicular
+Após a modificação, o veículo deve passar por uma inspeção em uma Instituição Técnica Licenciada (ITL), que irá verificar se as mudanças atendem aos requisitos de segurança e emissão de poluentes.
+
+Atualize o documento do veículo (CRLV)
+Com a aprovação da inspeção, você deve retornar ao Detran para registrar a alteração no Certificado de Registro e Licenciamento do Veículo (CRLV). O novo documento passará a conter a observação da modificação realizada.
+
+Ande dentro da lei e evite problemas
+Circular com um veículo modificado sem a devida regularização pode gerar multas, perda de pontos na CNH, apreensão do carro e até cassação do documento. Seguindo todos os trâmites legais, você garante segurança, evita dor de cabeça e ainda curte seu carro com mais desempenho.
+          </p>
+        </div>
+        <div class="artigo">
+          <h3>Guia: As melhores rodas para seu projeto</h3>
+          <p>Veja como escolher rodas de acordo com estilo e performance...</p>
+          <a href="#" class="toggle-text">Leia mais</a>
+          <p class="extra-text" style="display:none; margin-top: 10px;">
+            A escolha das rodas ideais para seu projeto envolve considerar o tamanho, o material e o design... Confira os principais pontos que você deve avaliar antes de trocar as rodas do seu carro:
+
+Tamanho (diâmetro e largura)
+Rodas maiores podem oferecer um visual mais agressivo e melhorar a estabilidade em curvas, mas também podem comprometer o conforto e exigir adaptações na suspensão. É importante respeitar os limites permitidos pela legislação e pelas especificações do fabricante para evitar problemas mecânicos ou legais.
+
+Material (aço, liga leve, forjadas)
+Rodas de aço são mais resistentes e baratas, porém mais pesadas. Já as de liga leve (alumínio, magnésio) são mais leves e melhoram o desempenho, além de oferecerem mais variedade de design. Rodas forjadas, apesar de mais caras, combinam leveza e resistência, sendo ideais para projetos de alta performance.
+
+Design (estilo e funcionalidade)
+O visual da roda deve combinar com o estilo do carro e do projeto, mas também é importante observar aspectos funcionais, como a ventilação dos freios. Rodas com design aberto ajudam na refrigeração do sistema de frenagem, especialmente em carros com preparação esportiva.
+
+Offset e furação
+Esses detalhes técnicos garantem que a roda fique corretamente posicionada no carro. O offset (ET) influencia na distância da roda em relação à suspensão e à carroceria. Já a furação (PCD) deve ser compatível com o cubo original do veículo para garantir segurança e bom encaixe.
+
+Legalização e segurança
+Assim como outras modificações, o uso de rodas fora das medidas originais pode exigir regularização junto ao Detran. Além disso, é essencial utilizar rodas certificadas e homologadas, evitando marcas de baixa qualidade que podem comprometer a segurança.
+          </p>
+        </div>
+      </div>
+    </section>
+
+ 
+<section class="marcas-parceiras">
+  <h2>Nossas Marcas Parceiras</h2>
+  <div class="carrossel-marcas">
+    <img src="https://placehold.co/200x80?text=Turbo+Works" alt="Turbo Works" />
+    <img src="https://placehold.co/200x80?text=Speed+Line" alt="Speed Line" />
+    <img src="https://placehold.co/200x80?text=JDM+Factory" alt="JDM Factory" />
+    <img src="https://placehold.co/200x80?text=Racing+Gear" alt="Racing Gear" />
+  </div>
+</section>
+
+    <section class="sobre" id="sobre">
+      <h1>Sobre Nós</h1>
+      <h3>A JDM Peças nasceu de uma paixão. Fundada no Brasil por entusiastas do universo automotivo japonês, a empresa surgiu com um objetivo claro: atender a um público que, por muito tempo, ficou sem opções confiáveis no mercado nacional — os apaixonados por carros importados, especialmente os icônicos modelos vindos do Japão.</h3>
+    </section>
+
+    <section class="colaboradores-section" id="colaboradores">
+      <h2 class="colaboradores-title">Nossos colaboradores</h2>
+      <div class="colaboradores-grid">
+        <div class="colaborador-card">
+          <img src="https://blog.ulbra.br/wp-content/uploads/2022/05/Conhe%C3%A7a-mais-sobre-a-Engenharia-Mec%C3%A2nica-Automotiva.jpg" alt="Engenharia Mecânica" class="colaborador-foto">
+          <div class="colaborador-nome">Darian Velk</div>
+          <div class="colaborador-cargo">Engenheiro de Motores de Alta Performance</div>
+        </div>
+        <div class="colaborador-card">
+          <img src="https://s2-autoesporte.glbimg.com/0JkuE9_4LXTRFZ4N6fg6KUl9Dp8=/0x0:1920x1280/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_cf9d035bf26b4646b105bd958f32089d/internal_photos/bs/2024/j/8/9TjBygREqW6Da3WNOY0g/ae-60-anos-alexandre-silvestre-2.jpg" alt="Piloto" class="colaborador-foto">
+          <div class="colaborador-nome">Renzo Kael</div>
+          <div class="colaborador-cargo">Piloto de Testes de Protótipos Automotivos</div>
+        </div>
+        <div class="colaborador-card">
+          <img src="https://rodapemania.com.br/wp-content/uploads/2020/02/designer-de-interiores-790x480.jpg" alt="Designer" class="colaborador-foto">
+          <div class="colaborador-nome">Mireya Solane</div>
+          <div class="colaborador-cargo">Designer de Interiores Automotivos de Luxo</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="nosso-espaco">
+      <h2>Nosso Espaço</h2>
+      <p>Pensado para oferecer conforto e inovação, nosso espaço conta com estrutura moderna, ambiente climatizado e profissionais prontos para te atender da melhor forma.</p>
+      <img src="https://s2-pegn.glbimg.com/4OxizdZMIKVfVysFQfL8dj0XfuA=/820x420/smart/filters:strip_icc()/s2.glbimg.com/z81sD4gXFJCiSad00SMoJiKOkXk=/600x0/filters:quality(70)/i.s3.glbimg.com/v1/AUTH_ba41d7b1ff5f48b28d3c5f84f30a06af/internal_photos/bs/2022/r/5/4VNpYrSDSKjOK2JaqBhg/jpg" alt="Oficina mecânica" class="espaco-imagem">
+    </section>
+
+    <div class="mapa-fake-container">
+      <h2>Nosso Endereço no maps</h2>
+      <img src="https://www.freecodecamp.org/portuguese/news/content/images/2022/11/Google-maps-location.png" alt="Marcadores no Google Maps" class="mapa-fake">
+    </div>
+
+    <section class="contato" id="contato">
+      <h1>Contato</h1>
+      <h3>Email: contato@JDMpeças.com.br</h3>
+      <h3>WhatsApp: (11) 94002-8922</h3>
+      <h3>Endereço: Av Japão 1327 - São Paulo/SP</h3>
+    </section>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 JDMpeças. Todos os direitos reservados.</p>
+    <div class="footer-icons">
+      <a href="https://www.instagram.com/jdmpecas" target="_blank" title="Instagram">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://www.tiktok.com/@jdmpecas" target="_blank" title="TikTok">
+        <i class="fab fa-tiktok"></i>
+      </a>
+      <a href="https://wa.me/5511940028922" target="_blank" title="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+    </div>
+  </footer>
+
+  <div id="cookie-consent" class="cookie-banner">
+    <p>Usamos cookies para melhorar sua experiência em nosso site. <a href="/politica-de-cookies" target="_blank">Saiba mais</a>.</p>
+    <div class="cookie-buttons">
+      <button onclick="acceptCookies()">Aceitar todos</button>
+      <button onclick="declineCookies()">Recusar todos</button>
+      
+    </div>
+  </div>
+
+  <script>
+    function acceptCookies() {
+      document.getElementById('cookie-consent').style.display = 'none';
+    }
+    
+    function declineCookies() {
+      document.getElementById('cookie-consent').style.display = 'none';
+    }
+    
+    // Toggle para artigos do blog
+    document.querySelectorAll('.toggle-text').forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const extraText = this.parentNode.querySelector('.extra-text');
+        if (extraText.style.display === 'none') {
+          extraText.style.display = 'block';
+          this.textContent = 'Leia menos';
+        } else {
+          extraText.style.display = 'none';
+          this.textContent = 'Leia mais';
+        }
+      });
+    });
+  </script>
+  <!-- Modal de Login -->
+<div id="login-modal" style="display:none; 
+     position:fixed; top:0; left:0; width:100%; height:100%; 
+     background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+  
+  <div style="background:#fff; padding:20px; border-radius:10px; min-width:300px;">
+    <h2>Entrar</h2>
+    <form id="login-form">
+      <input type="text" id="login-usuario" placeholder="Usuário" required><br><br>
+      <input type="password" id="login-senha" placeholder="Senha" required><br><br>
+      <button type="submit">Login</button>
+      <button type="button" id="btn-fechar-login">Fechar</button>
+    </form>
+    <button id="btn-logout">Logout</button>
+    <p id="login-status">Não logado</p>
+  </div>
+</div>
+<script src="cookies.js"></script>
+<link rel="stylesheet" href="login.css">
+
+<!-- Carrinho Modal -->
+<div id="cart-modal" class="cart-modal">
+  <div class="cart-content">
+    <span class="close-cart">&times;</span>
+    <h2>Meu Carrinho</h2>
+    <ul id="cart-items"></ul>
+    <p id="cart-total">Total: R$ 0,00</p>
+    <button id="finalizar-compra">Finalizar compra</button>
+  </div>
+</div>
+
+</body>
+</html>

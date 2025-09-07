@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kit Filtro de Óleo com Óleo 5W-40</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #111;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            gap: 40px;
+        }
+
+        .product-image {
+            flex: 1;
+        }
+
+        .product-image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+
+        .product-details {
+            flex: 2;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .product-details h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .product-details p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .price {
+            font-size: 24px;
+            color: #1e8a00;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .buy-button {
+            margin-top: 30px;
+        }
+
+        .buy-button button {
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #058d00;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .buy-button button:hover {
+            background-color: #008712;
+        }
+
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Kit Filtro de Óleo com Óleo 5W-40</h1>
+    </header>
+
+    <div class="container">
+        <div class="product-image">
+            <img src="https://http2.mlstatic.com/D_NQ_NP_757678-MLB50236056916_062022-O-kit-filtro-oleo-15w40-ford-ka-10-16-fiesta-10-zetec-rocam.webp" alt="Kit Filtro de Óleo com Óleo 5W-40">
+        </div>
+
+        <div class="product-details">
+            <h2>Proteção e Desempenho para o Seu Motor</h2>
+            <p>
+                O Kit Filtro de Óleo com Óleo 5W-40 é ideal para quem busca uma manutenção prática, eficiente e com ótimo custo-benefício.
+                O óleo 5W-40 é sintético ou semissintético, garantindo excelente desempenho em baixas e altas temperaturas. Ele atende a normas como API SN, ACEA A3/B4 e é aprovado por montadoras como Mercedes-Benz, Renault e Volkswagen.
+                <br><br>
+                O filtro incluso é de alta qualidade, com encaixe preciso e compatível com diversos modelos como Ford Ka, Fiesta, Chevrolet Corsa, Palio, Strada, entre outros.
+            </p>
+
+            <div class="price">R$ 120,00</div>
+
+           <div class="buy-button">
+  <button onclick="adicionarCarrinho('Kit Filtro de Óleo com Óleo 5W-40', 120)">Adicionar ao carrinho</button>
+</div>
+
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 Sua Loja de Autopeças. Todos os direitos reservados.
+    </footer>
+
+</body>
+<script>
+function adicionarCarrinho(nome, preco) {
+  const carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+  carrinho.push({ nome, preco });
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+  window.location.href = "index.html"; // volta para inicial
+}
+</script>
+</html>
